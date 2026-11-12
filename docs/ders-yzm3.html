@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-html/tabby.min.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.10.18">
+
+  <meta name="author" content="Alper Yılmaz">
+  <meta name="dcterms.date" content="2026-10-15">
+  <title>FEF3001 Yapay Zekaya Giriş – YZ Çıktılarını Değerlendirme ve Doğrulama Teknikleri</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="site_libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="site_libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="site_libs/revealjs/dist/theme/quarto-2740581606dc327e82f18f789b69d8a0.css">
+  <link rel="stylesheet" href="custom.css">
+  <link href="site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="site_libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+  <link href="site_libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+  <link href="site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">YZ Çıktılarını Değerlendirme ve Doğrulama Teknikleri</h1>
+  <p class="subtitle">3. Hafta: Güvenilirlik, Doğrulama ve İnsan Denetimi</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Alper Yılmaz
+</div>
+</div>
+</div>
+
+  <p class="date">2026-10-15</p>
+</section>
+<section id="section" class="slide level2">
+<h2></h2>
+<p>YTÜ YZ ve Veri Mühendisliği bölümünden Fettah KIRAN tarafından hazırlanan YZM4015 slaytlardan derlenmiştir.</p>
+</section>
+<section id="contents" class="slide level2">
+<h2>Contents</h2>
+<ul>
+<li>Yapay Zekanın Güçlü ve Zayıf Yönleri</li>
+<li>Yapay Zeka Çıktılarında Yaygın Hatalar</li>
+<li>Hallucination: Yanlış ve Uydurma Bilgi Sorunu</li>
+<li>Yapay Zeka Çıktılarında Mantık ve Tutarlılık Kontrolü</li>
+<li>Kaynak Doğrulama ve Eleştirel Değerlendirme</li>
+<li>İnsan Denetimi ve Bilişsel Becerilerin Korunması</li>
+</ul>
+</section>
+<section id="etkileşim-isınma-ne-kadar-güveniyorsunuz" class="slide level2">
+<h2>Etkileşim: Isınma — Ne Kadar Güveniyorsunuz?</h2>
+<ul>
+<li>Yapay zekanın size verdiği bir cevabı, başka bir kaynaktan kontrol etmeden doğrudan kullandığınız oldu mu?</li>
+<li>Eğer olduysa, sonucunda bir hata fark ettiniz mi?</li>
+</ul>
+<div class="fragment">
+<p>Yanınızdaki arkadaşınızla deneyimlerinizi paylaşın.</p>
+</div>
+</section>
+<section id="yapay-zekanın-güçlü-yönleri" class="slide level2">
+<h2>Yapay Zekanın Güçlü Yönleri</h2>
+<ul>
+<li><strong>Veri İşleme Hızı:</strong> Devasa miktardaki bilgiyi saniyeler içinde analiz edebilir</li>
+<li><strong>Kalıp Tanıma:</strong> Karmaşık veriler arasındaki gizli ilişkileri ve örüntüleri yakalayabilir</li>
+<li><strong>7/24 Erişilebilirlik:</strong> Her an kesintisiz destek sunabilir</li>
+<li><strong>Ölçeklenebilirlik:</strong> Aynı anda çok sayıda görevi yorulmadan yerine getirebilir</li>
+</ul>
+</section>
+<section id="yapay-zekanın-zayıf-yönleri" class="slide level2">
+<h2>Yapay Zekanın Zayıf Yönleri</h2>
+<ul>
+<li><strong>Bağlam Eksikliği:</strong> Verilen bilgilerin sosyal, kültürel veya etik derinliğini tam olarak kavrayamaz</li>
+<li><strong>Gerçek Zamanlı Bilgi Kısıtı:</strong> Eğitim verisinin kesildiği tarihten sonraki olaylara dair “uydurma” bilgi üretebilir</li>
+<li><strong>Duygusal Zeka Yoksunluğu:</strong> İnsani duyguları ve ince detayları (ironi, alt metin vb.) anlamlandırmada zayıftır</li>
+</ul>
+</section>
+<section id="hata-türleri-olgusal-hatalar" class="slide level2">
+<h2>Hata Türleri: Olgusal Hatalar</h2>
+<ul>
+<li><strong>Tanım:</strong> Tarihler, isimler, yerler veya teknik verilerdeki yanlışlıklardır</li>
+<li><strong>Örnek:</strong> Bir elementin erime noktasını yanlış söylemesi veya tarihi bir olayı farklı bir yıla atfetmesi</li>
+<li><strong>Neden:</strong> Eğitim verisindeki hatalar veya olasılıksal kelime seçimi</li>
+</ul>
+</section>
+<section id="hata-türleri-mantıksal-hatalar" class="slide level2">
+<h2>Hata Türleri: Mantıksal Hatalar</h2>
+<ul>
+<li><strong>Tanım:</strong> Sebep-sonuç ilişkisinin yanlış kurulması veya hatalı çıkarımlardır</li>
+<li><strong>Örnek:</strong> “A maddesi B’den ağırdır, B maddesi C’den ağırdır; o halde C en ağırdır” gibi hatalı akıl yürütmeler</li>
+<li><strong>Risk:</strong> Çok düzgün bir dille sunulduğu için bu hataları fark etmek zordur</li>
+</ul>
+</section>
+<section id="hata-türleri-bağlamsal-hatalar" class="slide level2">
+<h2>Hata Türleri: Bağlamsal Hatalar</h2>
+<ul>
+<li><strong>Tanım:</strong> Sorulan sorunun kapsamı dışına çıkılması veya bağlamın yanlış anlaşılmasıdır</li>
+<li><strong>Örnek:</strong> Kimyasal bir süreci sorarken, cevabın mutfak yemekleri tarifine dönüşmesi</li>
+<li><strong>Süreklilik Kaybı:</strong> Uzun diyaloglarda konunun başındaki kısıtlamaların unutulması</li>
+</ul>
+</section>
+<section id="etkileşim-hata-avcısı" class="slide level2 scrollable">
+<h2>Etkileşim: Hata Avcısı</h2>
+<p><strong>Görev:</strong> “Güneş sistemindeki en soğuk gezegen hangisidir?” sorusuna YZ “Mars” cevabını verirse bu ne tür bir hatadır?</p>
+<ol type="1">
+<li>Olgusal mı?</li>
+<li>Mantıksal mı?</li>
+<li>Bağlamsal mı?</li>
+</ol>
+</section>
+<section id="hallucination-yanlış-ve-uydurma-bilgi-sorunu" class="slide level2">
+<h2>Hallucination: Yanlış ve Uydurma Bilgi Sorunu</h2>
+<ul>
+<li><strong>Halüsinasyon Nedir?</strong> YZ’nin elinde veri olmamasına rağmen, son derece emin bir dille, ikna edici ama tamamen uydurma bilgiler üretmesidir</li>
+<li><strong>Özellik:</strong> Bilgi uydururken gramer olarak kusursuzdur, bu da kullanıcının güvenini suiistimal eder</li>
+</ul>
+</section>
+<section id="yz-neden-halüsinasyon-görür" class="slide level2">
+<h2>YZ Neden Halüsinasyon Görür?</h2>
+<ul>
+<li><strong>Olasılıksal Tahmin:</strong> YZ bir sonraki kelimeyi tahmin ederken, “doğru” olana değil, “en muhtemel görünene” odaklanır</li>
+<li><strong>Eğitim Verisi Boşlukları:</strong> Modelin eğitim setinde bulunmayan konularda boşlukları “yaratıcılık” ile doldurmaya çalışması</li>
+<li><strong>Prompt Yönlendirmesi:</strong> Kullanıcının soruyu soruş şeklinin YZ’yi bir cevap uydurmaya zorlaması</li>
+</ul>
+</section>
+<section id="halüsinasyon-örnekleri-uydurma-referanslar" class="slide level2">
+<h2>Halüsinasyon Örnekleri: Uydurma Referanslar</h2>
+<ul>
+<li><strong>Olmayan makale başlıkları oluşturma</strong> <em>“Prof.&nbsp;Dr.&nbsp;Ahmet Yılmaz’ın 2022 yılında Nature dergisinde yayımlanan ‘Kuantum Biyolojisinde Yeni Yaklaşımlar’ başlıklı makalesine göre…” (Gerçekte Ahmet Yılmaz’ın böyle bir makalesi yoktur)</em></li>
+<li><strong>Mevcut yazarlara yazmadıkları kitapları atfetme</strong> <em>“Albert Camus’nün Gecenin Sonundaki Işık adlı deneme kitabında belirttiği gibi…” (Camus’nün böyle bir kitabı bulunmamaktadır)</em></li>
+<li><strong>Rastgele, geçersiz DOI numaraları veya URL üretme</strong> <em>Örnek: https://www.who.int (Böyle bir rapor bağlantısı mevcut olmayabilir)</em></li>
+</ul>
+</section>
+<section id="etkileşim-tartışma-ikna-edici-yalanlar" class="slide level2">
+<h2>Etkileşim: Tartışma — İkna Edici Yalanlar</h2>
+<p><strong>Soru:</strong> YZ’nin çok kibar ve emin bir tonla “Dünya aslında üçgen şeklindedir” dediğini varsayalım. Tonlamanın güvenilirliğimiz üzerindeki etkisi nedir?</p>
+<div class="fragment">
+<p>Yanlış bilgiye neden daha kolay inanıyoruz?</p>
+</div>
+</section>
+<section id="mantık-ve-tutarlılık-kontrolü-öz-denetim" class="slide level2">
+<h2>Mantık ve Tutarlılık Kontrolü: Öz-Denetim</h2>
+<ul>
+<li><strong>Tekrar Sorma:</strong> YZ’ye verdiği cevabı başka bir açıdan tekrar kontrol ettirmek</li>
+<li><strong>Tersinden Sorgulama:</strong> “Bu cevabın yanlış olma ihtimali nedir?” veya “Bu sonuca nasıl ulaştın?” diye sormak</li>
+</ul>
+</section>
+<section id="adım-adım-akıl-yürütme-chain-of-thought" class="slide level2">
+<h2>Adım Adım Akıl Yürütme (Chain of Thought)</h2>
+<ul>
+<li>Kullanıcının YZ’den cevabı verirken aşamalarını açıklamasını istemesi</li>
+<li>Her bir aşamanın doğruluğunun ayrı ayrı kontrol edilmesi</li>
+<li>Hatalı adımın tespit edilerek düzeltilmesi</li>
+</ul>
+</section>
+<section id="kendi-içinde-tutarlılık-self-consistency" class="slide level2">
+<h2>Kendi İçinde Tutarlılık (Self-Consistency)</h2>
+<ul>
+<li>YZ’nin aynı soruya farklı zamanlarda veya farklı pencerelerde verdiği cevapların karşılaştırılması</li>
+<li>Çelişkili ifadelerin ayıklanması</li>
+</ul>
+</section>
+<section id="etkileşim-uygulama-mantık-zinciri" class="slide level2">
+<h2>Etkileşim: Uygulama — Mantık Zinciri</h2>
+<p><strong>Görev:</strong> Karmaşık bir matematik problemini veya kimyasal bir denklemi YZ’ye çözdürün. Ardından “Çözümünü adım adım açıkla ve her adımın doğruluğunu kanıtla” diyerek süreci denetleyin.</p>
+</section>
+<section id="bazı-kaynak-doğrulama-yöntemleri" class="slide level2">
+<h2>Bazı Kaynak Doğrulama Yöntemleri</h2>
+<ul>
+<li><strong>Birincil Kaynaklara Dönüş:</strong> YZ’nin sunduğu bilgiyi orijinal el kitapları, makaleler veya ders kitaplarından teyit etmek</li>
+<li><strong>Akademik Veritabanları:</strong> Google Scholar, Scopus veya kütüphane kataloglarında ilgili atıfları aratmak</li>
+<li><strong>DOI Kontrolü:</strong> Verilen dijital nesne tanımlayıcılarının (DOI) geçerliliğini test etmek</li>
+</ul>
+</section>
+<section id="güvenilir-internet-kaynakları-ile-çapraz-kontrol" class="slide level2">
+<h2>Güvenilir İnternet Kaynakları ile Çapraz Kontrol</h2>
+<ul>
+<li>Bilginin sadece YZ’den değil, güvenilir kurumların (NASA, TÜBİTAK, WHO vb.) resmi sitelerinden kontrol edilmesi</li>
+<li>Wiki sayfaları yerine hakemli yayınlara odaklanmak</li>
+</ul>
+</section>
+<section id="yz-çıktılarının-eleştirel-değerlendirilmesi" class="slide level2">
+<h2>YZ Çıktılarının Eleştirel Değerlendirilmesi</h2>
+<ul>
+<li><strong>Şüpheci Yaklaşım:</strong> Her çıktıyı “doğru” değil, bir “iddia” olarak kabul etmek</li>
+<li><strong>Dil ve Üslup Analizi:</strong> Gereksiz süslü veya kaçamak cevapların arkasındaki bilgi eksikliğini fark etmek</li>
+<li><strong>Önyargı (Bias) Tespiti:</strong> Çıktının belirli bir görüşü kayırıp kayırmadığını incelemek</li>
+</ul>
+</section>
+<section id="etkileşim-kaynak-dedektifi" class="slide level2">
+<h2>Etkileşim: Kaynak Dedektifi</h2>
+<p><strong>Görev:</strong> YZ’den “İklim değişikliği ile ilgili 3 önemli makale önerisi” isteyin. Verilen yazarları ve başlıkları internette aratın. Kaçı gerçekten mevcut?</p>
+</section>
+<section id="insan-denetiminin-önemi-human-in-the-loop" class="slide level2">
+<h2>İnsan Denetiminin Önemi (Human-in-the-Loop)</h2>
+<ul>
+<li><strong>Nihai Karar Verici:</strong> YZ sadece bir öneri sunar; kararı veren ve sorumluluğu üstlenen her zaman insandır</li>
+<li><strong>Bağlamsal Onay:</strong> Verinin sahadaki gerçekliğe (deney sonuçları, mühendislik pratikleri) uygunluğunu denetlemek</li>
+</ul>
+</section>
+<section id="insan-sezgisi-deneyimi-ve-muhakemesi" class="slide level2">
+<h2>İnsan Sezgisi, Deneyimi ve Muhakemesi</h2>
+<ul>
+<li><strong>Sezgi:</strong> Yılların tecrübesiyle “bir şeylerin yanlış gittiğini” hissetme becerisi</li>
+<li><strong>Deneyim:</strong> Teorik verinin pratik uygulamada neden çalışmayacağını öngörme yetisi</li>
+<li><strong>Muhakeme:</strong> Veriler arasındaki ince farkları insani değerlerle tartabilme</li>
+</ul>
+</section>
+<section id="etkileşim-vaka-analizi-mühendislik-kararı" class="slide level2">
+<h2>Etkileşim: Vaka Analizi — Mühendislik Kararı</h2>
+<p><strong>Görev:</strong> Bir YZ sistemi, bir köprü tasarımı için standartların dışında ama çok ekonomik bir malzeme önerdi. Tüm simülasyonlar “başarılı” diyor. Uzman olarak bu kararı onaylar mısınız yoksa kendi deneyiminize mi güvenirsiniz?</p>
+</section>
+<section id="yapay-zekaya-aşırı-bağımlılık-riski" class="slide level2">
+<h2>Yapay Zekaya Aşırı Bağımlılık Riski</h2>
+<ul>
+<li><strong>Bilişsel Tembellik:</strong> Sorgulama yeteneğinin körelmesi</li>
+<li><strong>Yetenek Kaybı:</strong> Temel analizleri ve hesaplamaları YZ olmadan yapamaz hale gelmek</li>
+<li><strong>Hata Riskinde Artış:</strong> Yanlış çıktıların denetlenmeden onaylanması sonucu oluşabilecek facialar</li>
+</ul>
+</section>
+<section id="bilişsel-becerilerin-korunması-stratejileri" class="slide level2">
+<h2>Bilişsel Becerilerin Korunması Stratejileri</h2>
+<ul>
+<li><strong>Zihinsel Egzersiz:</strong> Önce problemi kendiniz çözmeye çalışın, sonra YZ desteği alın</li>
+<li><strong>Sürekli Öğrenme:</strong> Temel mühendislik ve bilimsel ilkeleri güncel tutmak</li>
+<li><strong>Sorgulayıcı Kültür:</strong> “Neden?” sorusunu sormaktan asla vazgeçmemek</li>
+</ul>
+</section>
+<section id="etkileşim-öz-değerlendirme" class="slide level2">
+<h2>Etkileşim: Öz-Değerlendirme</h2>
+<p>Yapay zeka hayatınızda yokken kullandığınız hangi zihinsel yeteneğinizin (Örn: Ezber, hızlı hesaplama, planlama) zayıfladığını düşünüyorsunuz?</p>
+<div class="fragment">
+<p>Bunu korumak için ne yapabilirsiniz?</p>
+</div>
+</section>
+<section id="eleştirel-düşünme-becerileri" class="slide level2">
+<h2>Eleştirel Düşünme Becerileri</h2>
+<ul>
+<li>Bilginin doğruluğunu, geçerliliğini ve güvenilirliğini tarafsız bir şekilde analiz etme süreci</li>
+<li>YZ çağında eleştirel düşünme, bilgiyi “bulmaktan” ziyade “doğrulamak” üzerine yoğunlaşır</li>
+</ul>
+</section>
+<section id="yz-ve-kara-kutu-black-box-problemi" class="slide level2">
+<h2>YZ ve “Kara Kutu” (Black Box) Problemi</h2>
+<ul>
+<li>YZ’nin bir cevaba nasıl ulaştığını tam olarak açıklayamaması</li>
+<li>Şeffaf olmayan bir kararın denetlenmesinin zorluğu</li>
+<li>Mühendisin “açıklanabilir” sonuçlara olan ihtiyacı</li>
+</ul>
+</section>
+<section id="güçlü-bir-doğrulama-protokolü-oluşturma" class="slide level2 scrollable">
+<h2>Güçlü Bir Doğrulama Protokolü Oluşturma</h2>
+<ol type="1">
+<li>Çıktıyı oku ve ana iddiaları belirle</li>
+<li>Mantık hatalarını tara</li>
+<li>Teknik verileri el kitaplarından kontrol et</li>
+<li>Kaynakların gerçekliğini sorgula</li>
+<li>Kendi tecrübenle kıyasla</li>
+</ol>
+</section>
+<section id="etkileşim-grup-çalışması-doğrulama-rehberi" class="slide level2">
+<h2>Etkileşim: Grup Çalışması — Doğrulama Rehberi</h2>
+<p><strong>Görev:</strong> Laboratuvar raporu yazarken YZ kullanan bir öğrenci için 5 maddelik bir “Doğrulama Listesi” (Checklist) hazırlayın.</p>
+</section>
+<section id="yanlış-bilgiyle-mücadele-toplumsal-sorumluluk" class="slide level2">
+<h2>Yanlış Bilgiyle Mücadele: Toplumsal Sorumluluk</h2>
+<ul>
+<li>YZ tarafından üretilen yanlış bilgilerin yayılmasını engellemek</li>
+<li>Bilgi kirliliğine karşı mesleki etik çerçevesinde hareket etmek</li>
+<li>Doğru bilginin savunucusu olmak</li>
+</ul>
+</section>
+<section id="yz-çıktılarında-taraflılık-bias" class="slide level2">
+<h2>YZ Çıktılarında Taraflılık (Bias)</h2>
+<ul>
+<li>Modellerin eğitildiği veri setlerindeki ön yargıların çıktıya yansıması</li>
+<li>Teknik konularda bile bazı yöntemlerin veya ülkelerin daha çok öne çıkarılması</li>
+<li>Objektifliğin korunması için farklı bakış açılarının aranması</li>
+</ul>
+</section>
+<section id="etkileşim-tartışma-önyargı-tespiti" class="slide level2">
+<h2>Etkileşim: Tartışma — Önyargı Tespiti</h2>
+<p><strong>Soru:</strong> Bir YZ sistemine “Başarılı bir mühendis profili çiz” dediğinizde verdiği cevap (cinsiyet, etnik köken, yaş) sizce tarafsız mıdır? Bu, mesleki kararları nasıl etkiler?</p>
+</section>
+<section id="teknik-verilerin-doğrulanması-mühendislik-örneği" class="slide level2">
+<h2>Teknik Verilerin Doğrulanması (Mühendislik Örneği)</h2>
+<ul>
+<li><strong>Faz Diyagramları:</strong> YZ’nin çizdiği veya tarif ettiği diyagramların standartlarla karşılaştırılması</li>
+<li><strong>Reaksiyon Verimleri:</strong> Teorik verimin YZ tarafından aşırı iyimser hesaplanma riski</li>
+<li><strong>Güvenlik Veri Formları (MSDS):</strong> Kimyasal güvenlik bilgilerinin asla sadece YZ’ye bırakılmaması gerekliliği</li>
+</ul>
+</section>
+<section id="doğrulama-için-yardımcı-teknolojiler" class="slide level2">
+<h2>Doğrulama İçin Yardımcı Teknolojiler</h2>
+<ul>
+<li>İntihal tespit yazılımları</li>
+<li>Fakt kontrolü (Fact-checking) yapan eklentiler</li>
+<li>Özel bilimsel hesaplama araçları (Wolfram Alpha vb.) ile çapraz sorgulama</li>
+</ul>
+</section>
+<section id="etkileşim-uygulama-iki-model-arasındaki-fark" class="slide level2">
+<h2>Etkileşim: Uygulama — İki Model Arasındaki Fark</h2>
+<p><strong>Görev:</strong> Aynı teknik soruyu iki farklı YZ modeline (Örn: ChatGPT ve Claude) sorun. Cevaplar arasındaki farkları ve hangisinin daha “tutarlı” olduğunu analiz edin.</p>
+</section>
+<section id="yznin-eminlik-aldatmacası" class="slide level2">
+<h2>YZ’nin “Eminlik” Aldatmacası</h2>
+<ul>
+<li>YZ, cevabı bilmiyorsa bile “bilmiyorum” demek yerine uydurma eğilimindedir</li>
+<li>Üslup profesyonelliği, doğruluğun garantisi değildir</li>
+</ul>
+</section>
+<section id="insan-ve-makine-symbiotic-ortak-yaşam-ilişki" class="slide level2">
+<h2>İnsan ve Makine: Symbiotic (Ortak Yaşam) İlişki</h2>
+<ul>
+<li>Makine hız kazandırır, insan yön verir</li>
+<li>Makine veri sunar, insan anlam katar</li>
+<li>Makine hesap yapar, insan etik sınırı çizer</li>
+</ul>
+</section>
+<section id="etkileşim-sokratik-sorgulama" class="slide level2">
+<h2>Etkileşim: Sokratik Sorgulama</h2>
+<p>“Eğer yapay zeka bir gün yanılmaz hale gelirse, insana hâlâ ihtiyaç duyulur mu?”</p>
+<div class="fragment">
+<p>Bu soru üzerine eleştirel bir tartışma başlatın.</p>
+</div>
+</section>
+<section id="haftanın-özeti-temel-ilkeler" class="slide level2">
+<h2>3. Haftanın Özeti: Temel İlkeler</h2>
+<ul>
+<li>YZ’nin her çıktısı bir “taslak” niteliğindedir</li>
+<li>Halüsinasyon, sistemin doğal bir parçasıdır ve her an karşınıza çıkabilir</li>
+<li>Doğrulama yapılmadan kullanılan her bilgi, mesleki bir risktir</li>
+</ul>
+</section>
+<section id="etkileşim-haftalık-öz-değerlendirme" class="slide level2">
+<h2>Etkileşim: Haftalık Öz-Değerlendirme</h2>
+<p>Bugünkü dersten sonra, YZ çıktılarına olan güven seviyenizde (1–10 arası) bir değişim oldu mu? Neden?</p>
+</section>
+<section id="gelecek-haftaya-bakış" class="slide level2">
+<h2>Gelecek Haftaya Bakış</h2>
+<ul>
+<li><strong>4. Hafta:</strong> Akademik Dürüstlük ve YZ Kullanımı</li>
+<li>Ödevlerde ve raporlarda dürüstlük sınırları nelerdir?</li>
+<li>YZ kullanımı nasıl beyan edilir?</li>
+</ul>
+</section>
+<section id="haftalık-görev" class="slide level2">
+<h2>Haftalık Görev</h2>
+<p>Bu hafta kullandığınız bir YZ aracının verdiği bir cevabı eleştirel bir gözle okuyun. Varsa en az bir hatayı veya eksikliği raporlayın.</p>
+</section>
+<section id="kapanış-notu" class="slide level2">
+<h2>Kapanış Notu</h2>
+<p>“Sorgulanmayan bilgi, sahibini yanlış yola sürükleyen bir pusula gibidir. Yapay zeka çağında en büyük pusulanız eleştirel aklınızdır.”</p>
+</section>
+<section id="teşekkürler-sorular" class="slide level2">
+<h2>Teşekkürler &amp; Sorular</h2>
+<p><strong>Analoji:</strong> Yapay zekadan gelen bilgileri değerlendirmeyi, kaynağı belirsiz bir haberi kontrol etmeye benzetebiliriz; haber ne kadar çarpıcı ve ikna edici olursa olsun, güvenilirliğini doğrulamadan başkalarına yaymak veya bu habere göre önemli bir karar almak büyük riskler taşır. Eleştirel düşünme, bu süreçteki teyit mekanizmanızdır.</p>
+
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="site_libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="site_libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="site_libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
+  <script src="site_libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="site_libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="site_libs/revealjs/plugin/search/search.js"></script>
+  <script src="site_libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="site_libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': false,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true},
+'smaller': true,
+ 
+        // Display controls in the bottom right corner
+        controls: true,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: false,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1050,
+
+        height: 700,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>
