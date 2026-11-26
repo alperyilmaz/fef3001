@@ -58,9 +58,9 @@
 
 **Vize1**
 
-## Ders7
+## Ders8
 
 *26 Kasım 2026 16:30*
 
-**İçerik**:
+**İçerik**: *Verinin Temeli, Veri Türleri ve Disipline Özgü Veri Örnekleri* [Sunum linki](ders-yzm8.qmd)
 
