@@ -3,3 +3,6 @@ _freeze/
 _freeze/
 
 **/*.quarto_ipynb
+
+# exam question notes — ogrenciyle paylasilmasin
+ders-yzm*-questions.txt

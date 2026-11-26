@@ -1,0 +1,315 @@
+---
+title: "Verinin Temeli, Veri Türleri ve Disipline Özgü Veri Örnekleri"
+subtitle: "Biyoloji / Moleküler Biyoloji Odaklı — 8. Konu"
+author: "Alper Yılmaz"
+date: 2026-11-26
+format:
+  revealjs:
+    chalkboard: true
+    css: custom.css
+    smaller: true
+    scrollable: true
+    controls: true
+    touch: true
+    history: false
+    progress: true
+    slide-number: c/t
+typora-copy-images-to: images
+---
+
+## İçindekiler
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+* Veri nedir? Biyolojide veri çeşitliliği
+* Veri türleri: yapılandırılmış / yarı / yapılandırılmamış
+* Nümerik vs kategorik, ölçek türleri
+* Dizi (sequence) verisi: DNA/RNA/protein
+* -omics veri türleri
+
+:::
+
+::: {.column width="50%"}
+
+* Boyutluluk laneti (p >> n), batch effect, NA vs NULL
+* Görüntü, zaman serisi ve metin verisi
+* Veri standartları ve FAIR
+* Agentic AI ile veri keşfi (canlı demo)
+* OpenCode Desktop: ücretsiz modelle kendi agent'ını kur
+
+:::
+::::
+
+> 📝 **Kurallar:** Derste *tartışılan* kavramlar ve nüanslar sınavda sorulur; bu tartışmaların içerikleri slaytlarda **bulunmaz**. 📝 işaretli sorular ders içinde birlikte açacağımız noktalardır — cevabı derste duymayan, slayttan bulamaz.
+
+## Etkileşim: Isınma — "Genom Bir Metin Dosyası mı?"
+
+**Soru:** İnsan genomu ~3.2 milyar harf. Yaklaşık kaç MB/GB yer kaplar? Bir metin dosyası olarak açıp okuyabilir miyiz?
+
+. . .
+
+* 4 harf (A/T/C/G) ≈ 2 bit → ~800 MB sıkışmasız, kromozomlar + kalite puanları ile **~3–30 GB** (FASTQ'da kalite karakterleri sayıyı 4 katına çıkarır)
+* Notepad'le açmayı deneyen "kazandı" — biz o deneyimi bugün agent'la yapacağız
+
+## Veri Nedir? (Biyoloji Cevabı)
+
+* Genel tanım: ölçülmüş/gözlenmiş her şey
+* Biyolojide veri = **gözlem + ölçüm + dizi + görüntü + literatür + laboratuvar defteri**
+* Tek bir deney dört tür veri üretir: sayısal sonuç (OD₆₀₀), görüntü (jel fotoğrafı), dizi (primer), metin (defter notu)
+
+> 📝 **Tartışma:** Laboratuvar defteri "veri" mi, "kaynak" mı? Fark neden önemlidir?
+
+## Veri Türleri Haritası
+
+* **Yapılandırılmış:** tablo, satır=satır kolon=kolon → [gen ifadesi matrisi](https://bdsr.stephenturner.us/rnaseq.html#data-structure), [ELISA ölçümleri](https://en.wikipedia.org/wiki/ELISA), [metabolit konsantrasyonları](https://www.ebi.ac.uk/metabolights/)
+* **Yarı yapılandırılmış:** kurallı format ama tablo değil → [FASTA](https://en.wikipedia.org/wiki/FASTA_format)/[FASTQ](https://en.wikipedia.org/wiki/FASTQ_format), [GenBank](https://www.ncbi.nlm.nih.gov/nuccore/NM_000059.4), [PDB](https://www.rcsb.org/structure/8UVW), [Newick (filogenetik ağaç!)](https://en.wikipedia.org/wiki/Newick_format)
+* **Yapılandırılmamış:** serbest → [makaleler](https://pubmed.ncbi.nlm.nih.gov/), [mikroskopi görüntüleri](https://www.cellimagelibrary.org/), [saha fotoğrafları](https://www.inaturalist.org/), [ses kayıtları](https://xeno-canto.org/), [patoloji raporları](https://portal.gdc.cancer.gov/)
+
+. . .
+
+
+> 📝 **Tartışma:** "PDB dosyası neden yapılandırılmış sayılmaz?"
+
+## Etkileşim: Oyun — "Hangi Veri Türü?"
+
+Elinizi kaldırarak sınıflandırın: Yapılandırılmış / Yarı / Yapılandırılmamış
+
+. . .
+
+1. ELISA absorbans tablosu
+2. Illumina FASTQ dosyası
+3. Mikroskop TIFF görüntüsü
+4. PubMed abstract
+5. Newick ağaç dosyası
+6. CRISPR guide dizisi (20 nt)
+7. Saha defteri notu: "Karataş mevkiinde, gölgede, 3 birey"
+8. qPCR Ct değerleri tablosu
+
+## Nümerik vs Kategorik
+
+* **Sürekli (continuous):** konsantrasyon, absorbans, sıcaklık, ağırlık, Ct değeri
+* **Kesikli (discrete):** sayımlar — koloni sayısı, hücre sayısı, alel sayısı (tamsayı; hücre/mL gibi *yoğunluk* veya *büyüme hızı* ise süreklidir)
+* **Kategorik:** fenotip (wild-type/mutant), cinsiyet, hasta/sağlıklı, tür adı
+* **Sıralı (ordinal):** evre (Stage I–IV), biyopsi derecesi (Gleason 2–10)
+
+. . .
+
+Kategori sayısını model seçimi belirler: 2 sınıf → binary, çok sınıf → multiclass, sıra anlamlıysa → ordinal.
+
+> 📝 **Sınav odak:** "Kan grubu (A/B/AB/0) ve tümör evresi (I–IV) hangi tür veridir ve neden farklı işlenmelidir?"
+
+## Ölçek Türleri ve Biyoloji Tuzakları
+
+* **Nominal (nominal scale):** kategoriler arasında sıra veya nicel ilişki yoktur → kan grubu, tür adı, antijen tipi
+* **Ordinal (ordinal scale):** sıralama anlamlıdır ama kategoriler arası mesafe tanımlı değildir → evre, derece, semptom şiddeti (0–3)
+* **Aralık (interval scale):** eşit aralıklar anlamlıdır ama sıfır noktası keyfidir; oran hesaplanamaz → °C (20°C "2 kat sıcak" değildir!)
+* **Oran (ratio scale):** mutlak (gerçek) sıfır vardır; oranlar anlamlıdır → kütle, konsantrasyon, kelvin sıcaklığı
+
+> 📝 **Tartışma (klasik tuzak):** "pH bir oran ölçeği mi, aralık ölçeği mi — yoksa başka bir şey mi? Ortalamasını almak neden sorunlu olabilir?"
+
+## Dizi (Sequence) Verisi
+
+* DNA/RNA/protein = "metin" gibi ama alfabe boyutu 4 (veya 20)
+* FASTA formatı: `>` ile başlayan başlık satırı + dizinin kendisi
+* FASTQ: dizi + **kalite puanı** (her harfe bir ASCII karakteri)
+* Uzunluk örnekleri: insan kromozom 1 ≈ 249 milyon nt; tipik bacterial genom ≈ 5 milyon nt; protein ≈ 300 aa
+
+> 📝 **Sınav odak:** "FASTQ'daki kalite karakteri neyi kodlar ve neden ASCII harf olarak saklanır?"
+
+## DNA Bir Metindir
+
+* DNA bir karakter dizisi → NLP (doğal dil işleme) araçlarının çoğu doğrudan uygulanabilir
+* Protein dizisi modeli (ESM gibi) = "proteinlerin ChatGPT'si" — evrimin 4 milyar yıllık "corpus"u üzerinde eğitilmiş
+* Öngörü: fonksiyon, lokalizasyon, stabilite, protein etkileşimi
+
+. . .
+
+Detay 13. konuda; bugün sadece "bu bir metin dosyası, ama harfleri farklı anlam taşıyor" fikrini alın.
+
+## Boyutluluk Laneti: p >> n
+
+Boyutluluk Laneti (curse of dimensionality): veri bilimi, makine öğrenmesi ve matematikte boyut (özellik veya değişken) sayısı arttıkça yüksek boyutlu uzaylarda ortaya çıkan ve analizi zorlaştıran sorunları ifade eder.
+
+* p = özellik (gen) sayısı, n = örnek sayısı → tipik omik senaryo: 12 örnek × 20.000 gen
+* Küçük örnek, dev özellik uzayı: neredeyse her gen–fenotip çifti arasında "anlamlı" bir ilişki *bulunabilir* — çoğu yanlış
+* Bu ortamda model nadir deseni değil, gürültüyü öğrenir 
+* Çözüm yönü: değişken seçimi, boyut azaltma, sağlam deney tasarımı
+
+## Eksik Veri: NA mı, NULL mu?
+
+* Boş hücrenin tek bir anlamı yoktur — tablodaki aynı "boşluk" en az üç farklı şey olabilir:
+* **NA (Not Available):** ölçüm *denendi* ama değer alınamadı → başarısız PCR, ölmüş hücre, sinyal yok
+* **NULL (uygulanamaz):** ölçüm bu gözlem için *anlamlı bile değil* → erkek hastada gebelik haftası kolonu
+* **Alt sınırlı ölçüm (LOD altı,limit of detection):** değer vardir ama cihazın algılama sınırının altındadır → "0" yazmak "hiç yok"
+ iddiasıdır ve yanlıştır; doğrusu eksik (NA) olarak işaretlemektir
+* Elektronik tablo tuzağı: boş hücre ≠ 0 ≠ "NA" metni — üçü de farklı yorumlanır
+
+
+## Batch Effect
+
+* Aynı tür örnekleri farklı gün / farklı cihaz / farklı reaktif partisi ile ölçmek → ölçüm farkı **biyolojiden değil, protokolden** gelir
+* Klasik tuzak: hasta örnekleri Salı, kontrol örnekleri Perşembe ölçüldü → "fark" aslında haftanın günü
+* Çözümler: randomizasyon, teknikal replika, normalizasyon (ComBat vb.)
+
+> 📝 **Tartışma:** "Batch effect'i veri topladıktan sonra mı, toplamadan önce mi çözersin?"
+
+## Görüntü Verisi
+
+* Histoloji kesitleri, floresan mikroskobu, jel elektroforezi, PET/MR
+* Görüntü = piksel matrisi = sayısal veri (0–255 yoğunluk)
+* Boyut katmanları: 2D (kesit), 3D (z-stack), 4D (zaman + uzay), hiperspektral (kanal başına)
+
+> 📝 **Not:** "Görüntü analizi = CNN konusu" (ileri konu); bugün sadece "görüntünün de bir veri türü olduğunu ve pikselin sayı olduğunu" bilmek yeter.
+
+## Zaman Serisi Verisi
+
+* Hücre döngüsü ölçümleri, popülasyon büyümesi (logistik), biyosensör akışı
+* Zaman serisinin kuralı: **zaman sırası bozulmaz** — rastgele karıştırırsan (shuffle) bilgiyi yok edersin
+* Biyoloji tuzağı: ölçüm aralıkları düzensiz (gece 3'te ölçüm yok)
+
+## Metin Verisi
+
+* PubMed'de yılda ~1.5 milyon yeni makale — analiz yapılmak istendiğinde kimse okuyamaz
+* Laboratuvar defteri, patoloji raporu, tür kayıt formları
+* Metin = yapılandırılmamış ama veri madenciliği için uygun (NLP konusu, 12. konu)
+
+## Etkileşim: Vaka — "Bu Tabloyla Ne Yapabilirsin?"
+
+**Senaryo:** `files/demo-yzm8-expression.csv` — 8 gen × 5 örnek; bir eksik değer; `batch` ve `phenotype` kolonları var.
+
+. . .
+
+**Görev (grup, 5 dk):**
+
+1. Her kolon için veri türü + ölçek türü söyle
+2. Bu tabloyla sorulabilecek **2 biyolojik soru** üret
+3. Bu tabloyla **güvenle cevaplanamayacak** 1 soru üret (neden?)
+
+## Veri Standartları ve FAIR
+
+* FASTA/FASTQ (dizi), GFF/GTF (gen annotasyonu), PDB (yapı), VCF (varyant), Newick (ağaç), mzML (kütle spektroskopi)
+* **FAIR prensipleri:** [Findable, Accessible, Interoperable, Reusable](https://www.go-fair.org/fair-principles/)
+* Standart olmayanın sonucu: "veri elimde var ama okuyamıyorum" — bilimin yavaş ölümü
+
+> 📝 **Sınav odak:** FAIR'in her harfi derste örneklerle tartışılacak .
+
+## Agentic AI Canlı Demo 1: "Kör Dosya"
+
+**Senaryo:** Agent'a hiç bağlam vermeden iki dosya bırakıyoruz:
+* `files/hg38.fa` — insan genomu (sembolik bağ; hg19 da olur, dosya çok büyük)
+* `files/demo-yzm8-expression.csv` — "ne olduğu belirtilmemiş" bir tablo
+
+. . .
+
+**İzleyeceğimiz döngü:** dosyanın ne olduğunu tahmin et → `head`, `wc -l`, tip çıkarımı → hipotez → test → düzeltme
+
+. . .
+
+Ajan her adımda bir **hipotez test ediyor** — dünkü bilim insanı metaforunun birebir bilgisayar versiyonu.
+
+## Demo 1 İzleme Notları
+
+Ders sırasında doldurun:
+
+* Agent dosya türünü kaç denemede doğru bildi?
+* Hangi araçları (komutları) kullandı?
+* İnsan olsak hangisini atlayabilirdik?
+
+## Agent vs İnsan: Veri Profillemesinde
+
+* **Agent hızlıdır:** boyut, satır sayısı, dtype, eksik değer sayımı — saniyeler içinde
+* **İnsan bağlamı taşır:** "bu kolon aslında tarih, bu kod da kan grubu" — agent bilemez
+* **En iyi ikili:** agent profili çıkarır, insan yorumlar
+
+> 📝 **Tartışma:** Agent'ın yanlış dtype çıkarımı (ör. ID kolonunu sayı sanması) hangi sonucu doğurur?
+
+## Agent ile İteratif Temizlik Döngüsü
+
+**Dosya:** `files/demo-yzm8-dirty.csv` — bir önceki slaytta hataları bulduğumuz tablonun kendisi
+
+* **Propose:** agent hata listesi çıkarır ("tarih formatı karışık, cinsiyet 4 farklı yazılmış")
+* **Run:** düzeltme kodunu yazar ve çalıştırır
+* **Check:** kendini kontrol eder (kalan hata sayısı, tutarlılık)
+* **Fix:** kalanları düzeltir veya sana sorar
+
+. . .
+
+Bu döngü OpenCode/Claude Code tarzı agent'ların standart çalışma biçimidir — bugün demosunu göreceksin.
+
+## Etkileşim: Pratik — "Kirli Tablo" Beraber Bulalım
+
+`files/demo-yzm8-dirty.csv` ekranda açık — dosyayı birlikte okuyacağız, siz avlanacaksınız:
+
+. . .
+
+* **1. grup:** tarih hataları — kaç farklı format var?
+* **2. grup:** yazım/format hataları — tür adları, boşluklar, büyük/küçük harf
+* **3. grup:** eksik değer sorunları — "N/A", "-", boş hücre... hepsi aynı şey mi?
+* **4. grup:** kategorik tutarsızlık — cinsiyet kaç farklı şekilde yazılmış?
+
+. . .
+
+Bulduklarınızı sesli söyleyin; hemen ardından agent'ı canlı düzeltmeye çalıştıracağız.
+
+## Agentic AI Herkes İçin: OpenCode Desktop
+
+* **OpenCode:** açık kaynak, terminal ve masaüstü çalışabilen AI kodlama agent'ı
+* Bu derste agent'ları "kör dosya profili, veri temizliği, deney tasarımı" için kullanacağız
+* Masaüstü sürümü: görsel arayüz + dosya açma + terminal entegrasyonu
+
+## OpenCode Desktop Kurulumu
+
+1. [opencode.ai/download](https://opencode.ai/download) adresine git
+2. İşletim sistemine uygun **Desktop** sürümünü indir (Windows / macOS / Linux)
+3. Kur ve aç; bir proje klasörü seç (ör. bu dersin klasörü)
+4. Alternatif (CLI): `npm install -g opencode-ai` → `opencode`
+
+![](images/opencode-install.png)
+
+*(ekran görüntüleri eklenecek)*
+
+## OpenCode: Ücretsiz Modellerle Agent
+
+1. OpenCode içinde **model seçiciyi** aç (sağ alt köşe / `/models`)
+2. Ücretsiz seçenekler:
+   * **OpenRouter ücretsiz modeller** (`:free` ile biten modeller)
+   * **Google Gemini** ücretsiz katman
+   * **Groq** ücretsiz katman
+3. Sağlayıcı girişi: `opencode auth login` (veya uygulama içi giriş)
+4. Modeli seç → agent'ına görev ver: "bu CSV'yi profille"
+
+![](images/opencode-models.png)
+
+*(ekran görüntüleri eklenecek)*
+
+## İlk Agent Görevin (Sınıfta)
+
+OpenCode'u aç, bu klasörü seç ve şunu yaz:
+
+. . .
+
+> "files/demo-yzm8-expression.csv dosyasını profille: kaç satır/kolon, veri türleri, eksik değerler, batch kolonunun dağılımı. Sonunda 3 cümlelik özet ver."
+
+. . .
+
+Ajanın attığı her adımı not et — ödevde karşılaştıracağız.
+
+## Özet: 8. Konunun Ana Mesajları
+
+* Biyolojide veri = tablo + dizi + görüntü + metin; en değerli olanı genellikle tablo olmayan
+* Ölçek türü ve veri türü, model seçimini belirler
+* Boyutluluk laneti (p >> n), NA/NULL belirsizliği ve batch effect, biyolojik verinin klasik tuzaklarıdır
+* Agent hızlı profil çıkarır, insan bağlamı taşır — ikisi birlikte çalışır
+
+## Etkileşim: Öz-Değerlendirme
+
+"Benim veri okuma seviyem" (1–10):
+
+. . .
+
+* Sadece Excel'e bakabiliyorum → 3
+* Formatı tanır, parse edebilirim → 6
+* Agent'la profil çıkarıp **eleştirebilir** hale geldim → 9
+* Agent'ın hatasını yakalayıp düzeltebiliyorum → 10

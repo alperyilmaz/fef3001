@@ -1,0 +1,11 @@
+numune_id,tur,toplama_tarihi,lokasyon,agirlik_g,cinsiyet,notlar
+N001,Mus musculus,2024-03-12,Karataş,12.4,E,saglikli
+N002,mus musculus,12/03/2024,karatas,12,4,Erkek,
+N003,MUS MUSCULUS,"Mart 12, 2024",Karataş mevkii,12,4,E,sağlıklı
+N004,Mus musculus ,2024-03-13,Karataş,N/A,F,
+N005,Apodemus flavicollis,2024-03-13,Boztepe,-,dişi,hamile
+N006,apodemus flavicollis,14/03/2024,boztepe,18,6,D,
+N007,Mus musculus,2024-03-14,Boztepe,11,9,E,ölmüş bulundu
+N008,Mus spretus,03/15/2024,Karataş,13.1,M,
+N009,Mus spretus,2024-03-15,Karataş mevki,13,1,erkek,agresif
+N010,Mus musculus,,Boztepe,10.8,E,

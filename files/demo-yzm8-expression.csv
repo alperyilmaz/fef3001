@@ -1,0 +1,6 @@
+sample,batch,phenotype,GENE1,GENE2,GENE3,GENE4,GENE5,GENE6,GENE7,GENE8
+A1,A,mutant,10.2,5.1,2.3,8.8,,1.2,7.7,0.9
+A2,A,mutant,9.8,4.9,2.5,9.1,3.3,1.1,7.9,1.0
+A3,A,wildtype,11.1,,2.1,8.5,3.1,1.4,7.5,0.8
+B1,B,wildtype,7.4,8.3,6.7,8.9,3.5,4.4,7.8,0.7
+B2,B,mutant,8.0,8.1,6.9,9.2,3.4,4.6,7.6,0.6

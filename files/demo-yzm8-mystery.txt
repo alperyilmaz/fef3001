@@ -1,0 +1,4 @@
+(((Mus_musculus:0.15,Rattus_norvegicus:0.18):0.22,
+  Homo_sapiens:0.35),
+ (Gallus_gallus:0.55,
+  (Danio_rerio:0.48,Drosophila_melanogaster:0.62):0.40):0.30);
