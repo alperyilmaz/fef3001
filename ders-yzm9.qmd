@@ -1,0 +1,372 @@
+---
+title: "Yapay Zekâ Algoritmalarına Kavramsal Bakış ve Model Kavramı"
+subtitle: "Eğitim, Test, Başarı ve Sınırlılıklar - Biyoloji / Moleküler Biyoloji Odaklı - 9. Konu"
+author: "Alper Yılmaz"
+date: 2026-12-03
+format:
+  revealjs:
+    chalkboard: true
+    css: custom.css
+    smaller: true
+    scrollable: true
+    controls: true
+    touch: true
+    history: false
+    progress: true
+    slide-number: c/t
+    typora-copy-images-to: images
+---
+
+## İçindekiler
+
+:::: {.columns}
+::: {.column width="60%"}
+* Model nedir? Hipotezle bağı
+* Eğitim, doğrulama, test splitleri
+* Veri sızıntısı (data leakage)
+* Overfitting: ezberlemek ≠ öğrenmek
+* Denetimli vs denetimsiz öğrenme
+* Üç temel görev biyolojide
+* Sınıflandırma ve metrikleri
+:::
+::: {.column width="40%"}
+* Regresyon: doz-cevap, Michaelis-Menten
+* Kümeleme: hücre tipi keşfi
+* Agent ile canlı demolar (hipotez döngüsü, overfitting avı)
+* Korelasyon ≠ nedensellik
+* Bias-in-bias
+* Baseline kavramı
+:::
+::::
+
+## 📝 Kurallar
+
+> [NOTE] **Kurallar:** Derste tartışılan kavramlar ve nüanslar slaytta **bulunmaz**; slayttaki 📝 işaretli sorular ders içi tartışma konusudur, cevaplar slaytta görünmez.
+
+* Bu slayt her hafta aynı kuralı hatırlatır: derse gelmeyen, slayttan bulamaz.
+* 📝 işaretli sorular sınav tarzı senaryolara açılan kapılardır.
+* Arşiv notları her hafta güncellenir: hafta 1-8 konularının kaynağı slaytlar değil, derste söylenenlerdir.
+
+## Etkileşim Isınma: "Bu Çizgiyi Gözünle Çiz"
+
+* Tebeşir tahtası modunu açalım (chalkboard): 8 nokta çizeceğim.
+
+> [NOTE] **Tartışma:** Bu 8 noktaya bakarken aklınızdan geçen "gerçek çizgi" neye benziyor? Düz mü, kırık mı? Kaç kişinin çizdiği çizgi birbirinin aynısı?
+
+* Şimdi kimi noktaların içinden geçen ince bir çizgi, kimi noktaların **her birini** düpedüz yakalayan dolambaçlı bir çizgi çizelim.
+* Bu iki çizginin farkı bugünün konusu: biri **öğrendi**, biri **ezberledi**.
+
+## Model Nedir?
+
+* Model = giriş değişkenlerinden çıkış tahmini üreten matematiksel kural seti.
+* Biyolojide bir model: "Bu 3 genin ifadesinden, hastalık tedaviye yanıt verir mi?"
+* İki kaynağı var:
+* **Zihinsel model:** bilim insanının kafasındaki hipotez (pil deneyini düşünüp tasarlayan akıl)
+* **Veriden öğrenilen model:** algoritmanın örneklerden çıkardığı kural
+
+> [NOTE] **Tartışma:** Zihinsel model ile veriden öğrenilen model arasındaki fark nedir? Hangisi yanılabilir, hangisi daha kolay?
+
+## Eğitim ve Test = Hipotez ve Doğrulama
+
+* Eğitim: veriden kural çıkarma — hipotez üretme aşaması
+* Test: hiç görmediği veride kuralı deneme — deneysel doğrulama aşaması
+* Bilimsel yöntemin bilgisayar versiyonu:
+
+| Bilimsel yöntem | Makine öğrenimi |
+|---|---|
+| Gözlem | Veri toplama |
+| Hipotez | Eğitim |
+| Pilot deney | Doğrulama seti |
+| Final deney | Test seti |
+
+* Kural: test setine tek bakış. Her bakan, test setini başarı raporuyla kirletir.
+
+## Train / Validation / Test Spliti
+
+* Üç parça:
+* **Eğitim (ör. %60):** model kuralı buradan öğrenir
+* **Doğrulama (ör. %20):** model ayarları ( hiperparametreler) burada seçilir
+* **Test (ör. %20):** final raporlama, tek seferlik
+* Biyoloji metaforu: keşif gezisi (train), pilot deney (validation), final deney (test)
+* Split rastgele yapılır ama **bağımsızlık** korunmalıdır — birazdan göreceğiz.
+
+## Hold-out (Veri Ayırma)
+
+![](images/clipboard_image_1732799462.png)
+
+:::footer
+[image source](https://builtin.com/data-science/train-test-split)
+:::
+
+## Kritik Biyoloji Tuzağı: Veri Sızıntısı
+
+* **Veri sızıntısı (data leakage):** test setinin bilgisi eğitim sürecine sızarsa başarı yanıltıcı olur.
+* Biyolojide klasik biçimleri:
+* 1. Aynı hastadan/organizmadan alınan örneklerin biri train'de, biri test'te (bağımsızlık kırılır)
+* 2. Train + test birlikte normalize edilir (ölçek istatistiği testten sızar)
+* 3. Tüm veri üzerinde özellik seçimi yapıldıktan sonra split
+
+> [NOTE] **Tartışma:** Veri sızıntısının en tehlikeli yanı ne? Neden kimse fark etmez?
+
+## Etkileşim Quiz: "Bu Split Yanlış mı?"
+
+* 5 senaryo: hangisi sağlıklı, hangisi sızıntılı?
+
+* 1. 200 hastanın verisi; aynı hastadan alınmış 2 biyopsinin biri train, biri testte
+* 2. 1000 genin "en anlamlıları" tüm veri üzerinde seçilip sonra split
+* 3. Normalizasyon katsayıları sadece train'den hesaplandı, teste aynı katsayı uygulandı
+* 4. Zaman serisi: Ocak-Haziran train, Temmuz-Aralık test
+* 5. Rastgele %80/20 split, işlem 5 kez tekrarlandı
+
+> [NOTE] **Tartışma:** Cevaplarınızı paylaşalım — her senaryoyu "sağlıklı / sızıntılı / tartışmalı" diye etiketleyin.
+
+## Overfitting: Ezberlemek ≠ Öğrenmek
+
+* **Overfitting:** model, eğitim verisinin gürültüsünü de "kural" sanır.
+* Belirti: eğitim doğruluğu %99, test doğruluğu %55
+* Biyoloji metaforu: geçen senenin sınav sorularını ezberlemiş öğrenci — soru değişince çöker.
+* Neden biyolojide kolay olur: p >> n — bol "kural" malzemesi, az örnek
+* Çözüm önizleme: daha çok veri, değişken seçimi, daha basit model, cross-validation
+
+## Overfitting Örneği: mtcars - disp vs wt (1. Derece)
+
+32 araç: x = `disp` (motor hacmi), y = `wt` (ağırlık). Düz çizgi: wt = 1.60 + 0.00701·disp, R² = 0.7885.
+
+![](images/yzm9-overfit-deg1.png){fig-align="center"}
+
+## Overfitting Örneği: 2. ve 3. Derece
+
+2. derece R²'yi neredeyse hiç artırmıyor (0.7886) — ekstra katsayı bedava değil. 3. derece eğri veriye yaklaşır, R² = 0.8973 ama kural karmaşıklaşır.
+
+![](images/yzm9-overfit-deg23.png){fig-align="center"}
+
+## Overfitting Örneği: 15. Derece - Tam Ezber
+
+R² = 0.9552 — en yüksek! Ama 16 parametre 32 noktayı ezberledi; test setinde 3. derece genelledi, 15. derece çöktü.
+
+![](images/yzm9-overfit-deg15.png){fig-align="center"}
+
+## Cross Validation (Çapraz Doğrulama)
+
+![](images/clipboard_image_1732799378.png)
+
+:::footer
+[image source](https://www.sharpsightlabs.com/blog/cross-validation-explained/)
+:::
+
+## Boyutluluk Laneti Hatırlatması (p >> n)
+
+* Hafta 8'den hatırlayın: örnek sayısı az, ölçülen değişken çok (ör. 12 örnek × 20.000 gen).
+* Bu ortamda model için "kural" bulmak çok kolay — çoğu tesadüf.
+* Overfitting'in biyolojik verideki baş başa kaldığı nokta tam olarak budur.
+
+## Aha Anı: Küçük Örnekte Her Şey Korele Çıkar
+
+* 12 örneklik veride iki rastgele genin ifadeleri arasında bile korelasyon görmeniz olasıdır.
+* Özellik çifti sayısı devasadır; bir kısmı tamamen tesadüfen "birliktelik" gösterir.
+* Mesaj: **küçük veri + çok değişken = kendi kendine mit üreten ortam.**
+* Hesap yok, sezgi: çift sayısını ve tesadüf olasılığını zihninizde büyütün.
+
+## Supervised vs Unsupervised Learning (Denetimli - Denetimsiz Öğrenme)
+
+* **Denetimli (supervised):** verinin yanında etiket/cevap var — model sorulardan öğrenir
+* Örnekler: iyi/kötü huylu tümör, responder/nonresponder, tür tanıma
+* **Denetimsiz (unsupervised):** etiket yok — model desenleri keşfeder
+* Örnekler: hücre tipi kümeleme, filogenetik gruplar, anormallik tespiti
+* Biyolojide etiket pahalıdır (uzman işaretleme) — bu yüzden keşif yöntemleri çok değerlidir.
+
+## 
+
+![](attachments/11AW_2jPV1YoXlt7wUWf-lA.webp)
+
+[Source](https://medium.com/@metehankozan/supervised-and-unsupervised-learning-an-intuitive-approach-cd8f8f64b644)
+
+##  
+
+![](attachments/1PaGnLVKs6lCuL3r9p1c2LQ.webp)
+
+[Source](https://medium.com/@metehankozan/supervised-and-unsupervised-learning-an-intuitive-approach-cd8f8f64b644)
+
+## Üç Temel Görev, Biyolojik Karşılıkları
+
+* **Sınıflandırma:** iyi/kötü huylu tümör, responder/nonresponder, tür tanıma
+* **Regresyon:** MIC değeri, biyokütle, büyüme hızı, doz-cevap eğrisi
+* **Kümeleme:** hücre tipi keşfi, filogenetik gruplar, habitat benzerliği
+* İlk ikisi **denetimli** (etiket var), üçüncüsü **denetimsiz** (etiket yok — keşif)
+
+## Sınıflandırma ve Confusion Matrix
+
+* Detay için: [Ders8 slaytları](ders8-classification.html)
+
+| | Gerçek: hasta | Gerçek: sağlıklı |
+|---|---|---|
+| **Tahmin: hasta** | TP | FP |
+| **Tahmin: sağlıklı** | FN | TN |
+
+* Accuracy = (TP+TN)/toplam; Precision = TP/(TP+FP); Recall (duyarlılık) = TP/(TP+FN)
+* ROC eğrisi: sınıflandırma eşiğini değiştirerek TP vs FP oranı; AUC = alan
+
+![](images/decision-tree-example.png){fig-align="center"}
+
+## Sensitivity vs Specificity: Hangi Hata Ne Kadar Pahalı?
+
+* **Sensitivity (duyarlılık)** = TP/(TP+FN): gerçekten hasta olanları yakalama oranı
+* **Specificity (özgüllük)** = TN/(TN+FP): sağlıklıları yanlış alarmdan koruma oranı
+
+> [NOTE] **Tartışma:** Ölümcül bir hastalığın tarama testi için hangisi kritik? Neden? Peki teşhisi doğrulayan ikinci test için?
+
+* Tarama testleri duyarlılığı maksimize eder (kaçırma pahalı); doğrulama testleri özgüllüğü.
+
+## Etkileşim Quiz: TP mi, FP mi, FN mi, TN mi?
+
+* Senaryoları sınıflandır:
+
+* 1. Hasta birey, test pozitif
+* 2. Sağlıklı birey, test pozitif
+* 3. Hasta birey, test negatif
+* 4. Sağlıklı birey, test negatif
+* 5. Model "bu bakteri antibiyotiğe dirençli" dedi, kültür deneyi direnç göstermedi
+
+> [NOTE] **Tartışma:** 5 numaralı senaryo hangi hücreye düşer ve bu hatanın maliyeti nedir?
+
+## Regresyon: Doz-Cevap ve Michaelis-Menten
+
+* Doz-cevap eğrisi: ilaç dozuna karşı tepki; LD50 tahmini bir regresyon problemidir.
+* Enzim kinetiği bir model uydurma egzersizidir:
+
+$$v = \frac{V_{maks}\,[S]}{K_m + [S]}$$
+
+* $V_{maks}$ ve $K_m$ veriden **tahmin edilen parametrelerdir** — "eğitim" en saf haliyle.
+* Detay için: [Ders10 slaytları](ders10-regression.html)
+
+## Doğrusal Regresyon
+
+![](images/linear-regression-summary.png)
+
+## Doğrusal Regresyon: Nokta Detayı
+
+![](images/linear-regression-point-detail.png)
+
+## Etkileşim: En İyi Doğruyu Bul
+
+* En iyi doğruyu sen bul: [https://www.geogebra.org/m/xC6zq7Zv](https://www.geogebra.org/m/xC6zq7Zv)
+* Noktaları görün, kareler toplamını küçültmeye çalışın — eğri değil, **doğru** kuralı.
+* Doğruyu oynattıkça hata payı değişir: model "eğitimi" sizin elinizle yapıyor.
+
+## Kümeleme: Bilinmeyeni Keşfetmek
+
+* scRNA-seq: 20.000 gende benzer profilli hücreler kümelenebilir → bilinmeyen hücre tipleri keşfi.
+* k-means: k merkez seç, noktaları en yakın merkeze ata, merkezleri güncelle, yinele.
+* Biyolojide etiket genelde yoktur: kümeleme **denetimsiz** bir keşif yöntemidir.
+* k'yi kim seçer? — birazdan agent'ın hyperparameter avında göreceğiz.
+* Detay için: [Ders11 slaytları](ders11-clustering.html), [k-means örneği](kmeans-r.html)
+
+![](images/clustering-in-machine-learning2.png){fig-align="center"}
+
+## K-means Kümeleme - Etkileşimli Demolar
+
+Aşağıdaki siteleri ziyaret edin:
+
+1. [Two-dimensional visualization of k-means clustering algorithm](https://hckr.pl/k-means-visualization/)
+2. [K-means Clustering - Interactive Demonstration](http://alekseynp.com/viz/k-means.html)
+3. [Visualizing K-Means Clustering](https://www.naftaliharris.com/blog/visualizing-k-means-clustering/)
+
+## DBSCAN Algoritması - Etkileşimli Demolar
+
+Temel kavramlar için [DBSCAN— A visualized and detailed introduction](https://medium.com/@CrazyGalois/dbscan-a-visualized-and-detailed-introduction-8349bc0a2321) sayfasını ziyaret edin.
+
+DBSCAN algoritması için etkileşimli demo: [Visualizing DBSCAN Clustering](https://www.naftaliharris.com/blog/visualizing-dbscan-clustering/)
+
+## Agentic AI Canlı Demo 1: Hipotez Döngüsü
+
+* **Dosya:** `files/demo-yzm9-gene-expression.csv` — 24 örnek × 40 gen + `phenotype` kolonu (responder / nonresponder).
+* **Görev agent'a:** "phenotype'ı tahmin eden bir model kur. Split'i sen belirle, doğrulukları raporla."
+* İzlenecek:
+* 1. Agent kendi başına train/test ayırıyor mu?
+* 2. Sızıntı yapıyor mu — yoksa bağımsızlık kuralını biliyor mu?
+* 3. Model seçimini açıklayarak mı yapıyor (haklı gerekçe), sessizce mi?
+
+## Demo 1 İzleme Notları
+
+* Agent'ın döngüsü: veriyi incele → split → model kur → doğruluğu ölç → raporla.
+* Bu döngü, bir öğrencinin yapacağı keşif analizinin adım adım aynasıdır.
+* İnsan rolü: agent'ın her kararına "neden?" sorusunu sorabilmek.
+* Dikkat: agent hızlıdır ama meşruiyeti (sızıntı yok, split doğru) insan denetler.
+
+## Agentic AI Canlı Demo 2: Overfitting'i Canlı Yakala
+
+* **Görev agent'a:** "Eğitim doğruluğunu %100'e çıkar."
+* Agent başarır — 40 gen, 12 örneklik eğitim seti: ezberleme malzemesi bol.
+* Sonra ikinci görev: "Şimdi bu modelin test doğruluğunu raporla." — çöküş.
+* İzlenecek: agent kendini düzeltiyor mu? Cross-validation öneriyor mu, yoksa "görev tamam" mı diyor?
+
+## Agent'ın Stratejileri: Overfitting'e Karşı
+
+* Agent'ın elindeki araçlar:
+* **Cross-validation:** veriyi katlayıp döndürerek doğrulama
+* **Değişken seçimi:** 40 gen yerine sinyal taşıyan az sayıda gen
+* **Daha basit model:** karar ağacı derinliğini kısıtlamak
+* **Regularizasyon:** karmaşıklığa ceza
+* **Hyperparameter avı:** k (k-means), derinlik (ağaç), komşu sayısı (kNN) — agent dener ve raporlar
+* İnsan rolü: hangi stratejinin **bilimsel olarak meşru** olduğunu karar vermek — örn. test setine dokunarak iyileştirmek meşru değil!
+
+## Korelasyon ≠ Nedensellik
+
+* Klasik: "Dondurma satışı ↑ → boğulmalar ↑" — ortak sebep: yaz.
+* Biyoloji: antioksidan takviyesi ile uzun ömür korele — sebep takviye mi, yoksa takviye alanların genel yaşam koşulları mı?
+* Model **korelasyonu** yakalar; nedensellik insanın sorusudur (kontrollü deney, girişim tasarımı).
+
+> [NOTE] **Tartışma:** "Model %90 tahmin doğruluğuyla çalışıyor, o halde X, Y'ye sebep oluyor" cümlesindeki hata nedir?
+
+## Bias-in-Bias: Tek Popülasyon Verisi
+
+* Model, eğitim verisinin aynasıdır; aynada olmayan popülasyonu yansıtamaz.
+* Örnekler:
+* Avrupa biyobanka verisiyle eğitilen varyant yorumlayıcı → farklı alel frekanslarına sahip popülasyonlarda kötü çalışır.
+* ATCC referans suşlarıyla eğitilen patojen tespiti → saha izolatlarında zayıf.
+* Bağ: hafta 8'deki batch effect — tanıdık bir düşman, yeni bir yüzü.
+* Modelin önyargısı, veri üreten önyargının büyütülmüş kopyasıdır.
+
+## Baseline: Şans ve Basit Kurallar
+
+* Soru: "%85 doğruluk iyi mi?" — cevap: **baseline'a göre.**
+* **Şans baseline:** en büyük sınıfın oranı. %95 örnek sağlıklıysa "hepsi sağlıklı" modeli %95 doğrulukla "çalışır" — beceri sıfır.
+* **Kural baseline:** klinik rehber kuralı (örn. "LDL > 190 → statin"), uzman şeması.
+* Model, baseline'ı anlamlı bir marjla geçmezse: ekstra karmaşıklığın bedeli ne?
+
+## Etkileşim Münazara: "%99 Modeli Kim Test Eder?"
+
+* "Agent'ın bulduğu %99 doğruluklu modeli yayınlamadan önce kim test eder — ve nasıl?"
+
+* Takım A: agent'ın öz-denetimi yeterlidir; hız ve ölçek avantajı.
+* Takım B: bağımsız (dış) doğrulama şarttır; sızıntı ve önyargı riski.
+
+> [NOTE] **Tartışma:** İki taraf için en güçlü ve en zayıf argümanları sınıf olarak listeleyin.
+
+## Etkileşim Grup Çalışması: Kendi Modelini Tasarla
+
+* 10 dakika. 4 kişilik gruplar. Bir biyolojik soru seçin ve tasarım şemasını doldurun:
+* **Girdi:** hangi ölçümler? (örn. 40 gen ifadesi, klinik değerler, görüntü)
+* **Çıktı:** sınıf mı, sayı mı, grup mu?
+* **Veri:** kaç örnek gerçekçi? Nereden?
+* **Split:** nasıl ayırırsınız — hangi tuzaklardan kaçınmalısınız?
+* **Başarı metriği + baseline:** hangi sayı "iyi" sayılır?
+* Doldurduktan sonra tasarımı komşu gruba savunun.
+
+## Özet
+
+* Model = hipotez; eğitim/test = bilimsel yöntemin bilgisayar versiyonu.
+* Veri sızıntısı ve overfitting, biyolojik verinin iki klasik felaketidir — ikisi de "başarılı görünürken" çöker.
+* p >> n ortamı: küçük örnek + çok değişken, tesadüf korelasyonları ve ezberlemeye davettir.
+* Metrikler (sensitivity, specificity) bağlama göre yorumlanır; baseline olmadan doğruluk sayısı anlamsızdır.
+* Agent güçlü bir analiz yardımcısıdır; split meşruiyeti ve nedensellik kararı insanda kalır.
+
+## Öz-Değerlendirme: Overfitting Radarım
+
+* 1-10 arası kendini puanla:
+* 1: "Train ve test doğruluğunu neden ayrı bakarız?" sorusuna evet diyemiyorum.
+* 3: Sızıntı senaryolarını tanıyorum ama yeni bir veride kendim tespit edemem.
+* 5: TP/FP/FN/TN'i ve hangi durumda hangi metriğe bakılacağını biliyorum.
+* 7: Agent'ın kurduğu modelde sızıntı/overfitting ipuçlarını kendim yakalarım.
+* 10: Kendi tasarımda split, metrik ve baseline'ı savunulabilir biçimde seçebilirim.
+* Hedef: bugün 5, ders serisi sonu 8.

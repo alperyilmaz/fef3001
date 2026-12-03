@@ -64,3 +64,8 @@
 
 **İçerik**: *Verinin Temeli, Veri Türleri ve Disipline Özgü Veri Örnekleri* [Sunum linki](ders-yzm8.qmd)
 
+## Ders9 
+
+*3 Aralık 2026 16:30*
+
+**İçerik**: *Eğitim, Test, Başarı ve Sınırlılıklar* [Sunum linki](ders-yzm9.qmd)
