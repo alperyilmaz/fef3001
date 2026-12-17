@@ -1,0 +1,318 @@
+---
+title: "YZ Uygulama Alanları, Karar Alma ve İnsan-Makine Etkileşimi"
+subtitle: "10-11. Konular — Biyoloji / Moleküler Biyoloji Odaklı"
+author: "Alper Yılmaz"
+date: 2026-12-17
+format:
+  revealjs:
+    chalkboard: true
+    css: custom.css
+    smaller: true
+    scrollable: true
+    controls: true
+    touch: true
+    history: false
+    progress: true
+    slide-number: c/t
+    typora-copy-images-to: images
+---
+
+## İçindekiler
+
+:::: {.columns}
+::: {.column width="55%"}
+**10. Konu — Karar Alma**
+
+* Tahmin ≠ Karar; karar zinciri, eşik, maliyet
+* Karar ağacı: bakteri tanımlama akış şeması
+* Random forest: MALDI-TOF spektrumları
+* Jev: eğitimsiz karar modeli — 100 PubMed özeti
+* "ChatGPT'ye sorsak olmaz mı?"; güven kalibrasyonu
+:::
+::: {.column width="45%"}
+**11. Konu — İnsan-Makine Etkileşimi**
+
+* HCI temelleri ve laboratuvarda HCI
+* Chat: doğal dilde komut satırı
+* Ses: konuşarak çalışmak; *Her* (2013)
+* Matthew Berman: konuşarak oyun yapmak
+* OpenAI Skydive; Neuralink; akıllı gözlük
+* Kontrol kimde?
+:::
+::::
+
+# 10. Konu — Karar Alma
+
+## Tahmin ≠ Karar
+
+* Model şunu üretir: **P(S. aureus) = 0.87** — bir skor, bir olasılık.
+* Karar ise şunu gerektirir: **seçenekler** (raporla / ek test iste / tedaviye başla / tekrar ek) + **maliyet** (yanlış tür → yanlış antibiyotik; gecikme → hasta kötüleşir) + **sorumluluk** (imza kimin?).
+* Model "ne olacağını" tahmin eder; karar "ne yapacağımızı" seçer.
+
+> 📝 **Tartışma:** Birine "yağmur %80 yağacak" demek ile "şemsiye al" demek arasındaki fark nedir?
+
+## Karar Zinciri
+
+**Veri → Model → Skor/Olasılık → Eşik + Maliyet → İnsan kararı → Aksiyon → Geri besleme**
+
+* Her halkada farklı bir soru: veri temsil ediyor mu? model kalibre mi? eşiği kim koydu? insan denetledi mi? aksiyon geri bildirim üretti mi?
+* Karar desteği zincirin tamamıdır; modelde bitmez.
+
+> 📝 **Tartışma:** Bu zincirin hangi halkasından çıkan hata en tehlikelidir? Neden?
+
+## Karar Destek mi, Karar Otomasyonu mu?
+
+* **Karar destek:** model önerir, insan seçer — yüksek riskli biyolojide varsayılan mod (human-in-the-loop).
+* **Karar otomasyonu:** model seçer, insan sonradan görür — ancak hata bedeli düşük, hacim yüksek, model iyi kalibre ve denetlenebilir ise.
+* Sorulacak tek soru: "**Bu kararın sorumluluğu kimin üzerinde kalıyor?**"
+
+## Disiplin Bağımsız: Aynı Zincir, Farklı Alanlar
+
+| Alan | Tahmin (skor) | Karar (seçenek) | Pahalı hata |
+|---|---|---|---|
+| E-posta | P(spam) = 0.97 | Gelen kutusu / spam / karantina | Önemli mail kaybolur (FP) |
+| Banka | P(geri ödememe) = 0.30 | Onayla / reddet / kefil iste | Haksız ret mi, batık kredi mi? |
+| Meteoroloji | P(yağış) = 0.80 | Uyarı yayınla / bekle | Gereksiz alarm vs hazırlıksız şehir |
+| Mikrobiyoloji | P(S. aureus) = 0.87 | Raporla / ek test / tedaviye başla | Yanlış antibiyotik vs gecikme |
+
+* Değişen tek şey: **seçenekler ve hataların bedeli**. Zincir aynı.
+
+
+## Karar Ağacı: Mikrobiyoloji Laboratuvarı Zaten Kullanıyor
+
+* Bir dizi **evet/hayır sorusu**; her yaprak bir karar. Klinik mikrobiyolojide tür tanımlama akış şemaları elle kurulmuş karar ağaçlarıdır.
+
+```{mermaid}
+flowchart TD
+  G{"Gram (+) kok:<br/>dizilim?"} -->|Kümeler| C1{"Katalaz?"}
+  G -->|Çiftler / zincirler| C2{"Katalaz?"}
+  C1 -->|"(+)"| K{"Koagülaz?"}
+  K -->|"(+)"| SA["S. aureus"]
+  K -->|"(−)"| CNS["Koagülaz negatif stafilokok"]
+  C2 -->|"(−)"| H{"Kanlı agarda hemoliz?"}
+  H -->|Beta| B["S. pyogenes / S. agalactiae<br/>(basitrasin, CAMP)"]
+  H -->|Alfa| A["S. pneumoniae / viridans<br/>(optokin)"]
+  H -->|Gama| E["Enterococcus<br/>(eskülin, NaCl)"]
+```
+
+* Sadeleştirilmiştir. Kaynak: CDC laboratuvar eğitimi akış şemaları — [Aerobic Gram Positive Cocci](https://reach.cdc.gov/sites/default/files/job-aids-resources/Aerobic_Gram_Positive_Cocci_Flowchart_Branded_508.pdf), [Staphylococci ID Chart](https://reach.cdc.gov/sites/default/files/job-aids-resources/Staphylococci_ID_Chart_Branded_508.pdf)
+
+> 📝 **Tartışma:** Neden ilk soru "dizilim / katalaz"? Gram (+), kümeler, katalaz (+), koagülaz (−) bir izolat geldi: karar ne, sıradaki test ne?
+
+## Ağaç Veriden Nasıl Öğrenir?
+
+* Bu ağacı uzmanlar yazdı. Bilgisayar aynı ağacı **etiketli test sonuçları tablosundan** öğrenebilir: her adımda grupları en **"saf"** hale getiren soruyu seçer ("katalaz?" stafilokok ve streptokoku tek hamlede ayırıyorsa ilk soru o olur).
+* Ölçüt kavramsal olarak: bir sorudan sonra kutulardaki karışıklık ne kadar azaldı? (Gini / entropi)
+* **Güçlü yan:** kural okunur — "neden bu karar?" cevabı ağacın yolu.
+* **Zayıf yan:** çok sütunlu veride derin ağaç her örneği **ezberler** (overfitting — hafta 9); veride küçük değişiklik ağacı baştan değiştirir.
+
+> 📝 **Tartışma:** Bu akış şeması 5-6 testle çalışıyor. Her koloni için 1300 ölçüm olsaydı ağacı elle yazabilir miydiniz?
+
+## MALDI-TOF: Tür Kimliği Bir Spektrumda
+
+* Bugün büyük laboratuvarlar koloniyi çoğu zaman **MALDI-TOF** ile tanımlar: koloni → lazer → proteinler (çoğunlukla ribozomal) kütlelerine göre ayrılır → **spektrum**.
+* Spektrum: x ekseni kütle (m/z), y ekseni yoğunluk; her türün **pik deseni** bir barkod gibidir. Dakikalar içinde sonuç.
+* Model için spektrum **resim değil tablo**dur: kütle ekseni aralıklara bölünür, her aralık bir sütun (pik var mı / ne kadar yüksek?), her satır bir koloni, etiket = tür.
+* Sonuç: yüzlerce–binlerce sütunluk bir tablo → tek ağaç zorlanır.
+
+## 
+
+![](images/clipboard_image_1797509474.png)
+
+:::footer
+[image source](https://www.nature.com/articles/s41597-025-04504-z/figures/1)
+:::
+
+## Random Forest: Kalabalığın Bilgeliği
+
+* Tek ağaç oynak → **yüzlerce ağaç** eğit, her biri:
+  * verinin **farklı bir rastgele örneğiyle** (bootstrap),
+  * her soruda **rastgele bir pik alt kümesiyle**.
+* Karar: **oy çokluğu**. Olasılık = oy oranı → 500 ağacın 435'i "S. aureus" derse **P = 0.87**.
+* Kazanç: daha doğru, daha kararlı. Bedel: okunabilir tek kural yok (yerine **özellik önemi**: hangi pikler önemli?).
+* MALDI-TOF verisinde random forest en sık kullanılan klasik yöntemlerden biridir.
+* Hâlâ aynı sınır: sınıflar **eğitimde sabit**; yeni tür = yeni etiketli spektrum + **yeniden eğitim**.
+
+
+## MALDI-TOF + Random Forest / XGBoost
+
+> google arama: python xgboost maldi-tof bacteria strain
+
+
+## Jev — Karar Modeli (Eğitim Yok)
+
+* **Jev** (TypeSafe AI): "System One" karar modeli — LLM değil, **metin üretmez**. OpenRouter'da: `typesafe/jev-1.14`, `POST https://openrouter.ai/api/v1/decisions` (dokümanda `/api/alpha/decisions` da geçiyor).
+* **Eğitim yok:** her çağrıda **state** (vaka metni) + **sorular** + **seçenekler** gönderirsiniz.
+* Soru tipleri: **Choice** (`criteria` sözlüğü), **Score** (sıralı `criteria` listesi), **Noul** (evet/hayır), **Box** (görüntüde yer bulma, 1.14).
+* Çıktı **numaralandırılmış (enumerated)**: yalnızca verdiğiniz seçeneklerden biri + olasılıklar + confidence. **Liste dışı cevap yapısal olarak imkânsız.**
+* Görüntü de verilebilir (PNG/JPEG); ama görüntülü istekler daha yavaş ve daha az doğru modda çalışır — jel fotoğrafı gibi işler için önce kendi örneklerinizde deneyin.
+* Kaynak: [OpenRouter Jev dokümanı](https://openrouter.ai/docs/guides/community/jev) · [TypeSafe duyurusu](https://typesafe.ai/blog/introducing-system-one-models-and-jev)
+
+## JEV linkler
+
+* https://openrouter.ai/blog/tutorials/jev-vs-llm-when-to-use-each/
+* https://github.com/venkateswarisudalai/jev-vs-llm
+* https://typesafe.ai/blog/introducing-system-one-models-and-jev
+
+## Jev Nasıl Çalışır? 4 Adım
+
+1. **Kararı kur:** state + seçenek listesi ("Bu özet hangi tür bir çalışma?")
+2. **Cümleye çevir:** "Study type: ___"
+3. **Her seçeneği puanla:** her seçenek metninin tamamlanma olasılığı (token olasılıklarının çarpımı) — **üretim yok, sadece okuma**
+4. **Normalize et:** puanları toplamı 1 olacak şekilde böl → seçenek olasılıkları; en yüksek cevap; **confidence** = seçilenin olasılığı
+
+
+## Jev Senaryo: 100 PubMed Özeti, Saniyeler İçinde
+
+* Görev: 100 *S. aureus* özeti → **In vitro / Animal / Clinical?** (literatür taraması yapan herkesin derdi)
+* Etiketler PubMed indeksinden (MeSH / yayın türü) — mükemmel değil; bu da bir ders.
+* Betik: `files/demo-yzm10-11-abstracts.py`
+
+```bash
+python files/demo-yzm10-11-abstracts.py fetch --email siz@yildiz.edu.tr
+python files/demo-yzm10-11-abstracts.py classify                      # 3 seçenek
+python files/demo-yzm10-11-abstracts.py classify --add-computational  # 4. seçenek: tek satır
+```
+
+* İzle: toplam süre, istek başına ms, **confidence < 0.90** kaç özet (→ insana), "computational" özetler 3 seçenekte nereye gitti?
+* Sonra **tek satır** ekle: "Computational". Yeniden eğitim yok; tekrar çalıştır.
+
+> [NOTE] 📝 **Tartışma:** Bunu eğitimli bir metin sınıflandırıcıyla (veya ormanla) yapsaydınız, "computational" kategorisini eklemek ne gerektirirdi?
+
+## "ChatGPT'ye Sorsak Olmaz mı?"
+
+* Olur — ama bu iş için **çekiçle sinek öldürmek** gibi:
+* **Hız:** Jev istek başına 70–500 ms; sohbet modeli cevap **üretir**, saniyeler sürer (düşünürse daha uzun). 100 özette fark dakikalar.
+* **Maliyet:** Jev puanlar, metin üretmez → istek başına kuruşun çok altında; LLM her cevap için token üretir ve öder.
+* **Lafı uzatır / konuyu dağıtır:** "Tabii! Bu özet büyük olasılıkla…", "hem in vitro hem hayvan", hiç sorulmayan öneriler → cevabı **ayıklamak** gerekir.
+* **Tutarsız ve aşırı emin:** aynı özete farklı zamanda farklı cevap; "kesinlikle" der, güveni kalibre değil.
+* **LLM'in yeri:** gerekçe yazmak, özeti açıklamak, çok adımlı akıl yürütme. Karar listesi belliyse → karar modeli.
+
+> 📝 **Tartışma:** Hangi durumda bilerek LLM'i seçerdiniz? 10.000 özeti her gece sınıflayacak bir laboratuvar hangisini seçmeli?
+
+## Aynı Karar, Üç Yol: Ağaç/Orman • Jev • LLM
+
+| | Ağaç / Random forest | Jev (karar modeli) | LLM (üretici) |
+|---|---|---|---|
+| Eğitim | Etiketli veriyle **eğitilir** | **Eğitim yok**; seçenekler çağrıda | Ön eğitimli; talimat/few-shot |
+| Sınıflar | Eğitimde **sabit** | Her çağrıda **siz tanımlarsınız** | Serbest metin |
+| İyi olduğu girdi | Sayısal tablo (test sonuçları, pikler) | Metin (vaka, özet) | Metin, görüntü, karışık |
+| Çıktı | Sınıf + oy oranı | Tipli seçenek + olasılık + confidence | Cümle; parse gerekir |
+| Liste dışı cevap | İmkânsız | **İmkânsız (enumerated)** | **Mümkün** |
+| Açıklanabilirlik | Ağaç: tam; orman: özellik önemi | Olasılıklar görünür, gerekçe yok | Gerekçe yazar — gerçek neden olmayabilir |
+| Akıl yürütme | Yok | Zayıf (aritmetik, sayma) | Güçlü |
+
+* Jev'in sınırı: seçenekler birbirini **görmez**; seçenek sayısı artınca doğruluk düşer (10 seçenekte %88.8 → 77 seçenekte %63.5). 1300 sayılık bir spektrumu Jev'e vermek anlamsız: orada orman kazanır.
+
+# 11. Konu — İnsan-Makine Etkileşimi
+
+## HCI Temelleri: İnsan ve Makine Arasındaki Sözleşme
+
+* **Affordance (çağrışım):** nesne nasıl kullanılacağını gösterir (düğme "tıkla" der, pipet "tut" der)
+* **Feedback (geri bildirim):** her eylem görünür ve zamanında yanıt üretir
+* **Bilişsel yük:** kullanıcının aynı anda taşıyabileceği bilgi sınırlıdır (hafta 5 deep work bağı)
+* **Doğrudan manipülasyon vs delegasyon:** kendin yaparsın (GUI) ya da devredersin (agent)
+
+
+## Laboratuvarda HCI: Hangisi Hata Yapmaya Davetkâr?
+
+* Pipet robotu, ELISA okuyucu, LIMS: arayüz tasarımı **hata üretir** (tehlikeli butonun kolay tıklanması, son adımda onay yok, µL/mL belirsiz, yanlış varsayılan).
+* **Ekran A:** 12 ayrı açılır menü, her biri varsayılan "0", "Kaydet" sağ altta; hata mesajı: "Hata 37"
+* **Ekran B:** tek arama kutusu ("hangi örneği arıyorsun?"), son 3 işlem görünür, kaydetmeden önce özet onayı
+
+
+## İnsan-Makine Etkileşiminin Evrimi
+
+**Komut satırı → GUI (fare) → dokunmatik → sohbet (chat) → ses → canlı ses + görüntü ajanı → beyin-bilgisayar arayüzü**
+
+* Her adımda değişen: insandan makineye **bant genişliği** ve **kimin karar verdiği**.
+* Tepki süresi eşikleri: <0.1 s "anlık" hissedilir, ~1 s akış korunur, ~10 s dikkat kırılır.
+* Eski sesli asistanlar (Siri, Alexa): **sabit komut listesi**. Bugünün sesli modelleri: serbest konuşma, söz kesilebilir, bağlamı hatırlar.
+
+
+## Ses: Konuşarak Çalışmak
+
+* **Eller ve gözler serbest:** araba kullanırken, eldivenle, mikroskop başında.
+* **Hız:** telefonda konuşmak yazmaktan ~3 kat hızlıdır (Ruan vd., 2016).
+* **Dezavantajlar:** konuşma sıralıdır ve geri sarılamaz; tanıma hatası ("48" mi "40" mı?); gürültü; gizlilik (açık ofiste konuşmak); hat kesilmesi.
+* **Sıra alma (turn-taking):** insan cümlenin ortasında durur, düşünür; model ne zaman konuşmaya başlamalı? Söz kesme (interrupt) bir HCI özelliğidir.
+* Gerçek örnek: bu dersin revizyon talimatı, araba kullanırken sesle verildi.
+
+> 📝 **Tartışma:** Sesle verilen bir talimatın yanlış anlaşıldığını nasıl fark edersiniz? Ekranı göremeyen kullanıcıya geri bildirim nasıl verilir?
+
+## *Her* (2013): Sadece Sesle Bir İşletim Sistemi
+
+<!-- [SCREENSHOT: Her filminden bir sahne — Theodore kulağındaki küçük kulaklıkla Samantha'yla konuşurken] -->
+
+* Spike Jonze filmi: Theodore, yapay zekâ işletim sistemi **Samantha** ile yalnızca **konuşarak** etkileşir — ekran neredeyse yok, kulakta küçük bir kulaklık.
+* 2013'te bilim kurgu; bugün: gerçek zamanlı sesli modeller, söz kesme, bağlamı hatırlama, bilgisayarı sesle kullanma (Skydive).
+* Film yalnızca teknolojiyi değil **ilişkiyi** de soruyor: her zaman ulaşılabilir, hep anlayışlı bir sese bağlanmak.
+* Öneri: dönem bitmeden izleyin.
+
+> 📝 **Tartışma:** Filmdeki arayüzün hangi kısmı bugün gerçek, hangisi hâlâ kurgu? Sesli bir asistana duygusal bağlanmak bir HCI tasarım sorunu mu, bir etik sorunu mu?
+
+## LLM erişim
+
+resimler
+
+
+
+## Örnek: Telegram'dan Sunucudaki Ajana (ZeroClaw)
+
+* Kiralık **VPS**'te 7/24 çalışan kişisel ajan; kullanıcı **telefondan Telegram botu** üzerinden yazıyor.
+* Demo: "SRR1552450'i indir ve FastQC çalıştır, görüntüyü buraya göster" → ajan araçları **geçici Docker konteynerinde** çalıştırır, rapor + grafik Telegram'a döner.
+* [HALIC 2026 konuşması, 2. slayt](https://alperyilmaz.github.io/halic2026/#/2)
+* HCI açısı: **tanıdık sohbet** arayüzü; iş başka makinede, dakikalar sonra, bildirimle bitiyor ("typing…" geri bildirimi). İnsan **uçlarda**: hedefi verir, sonucu denetler.
+
+> 📝 **Tartışma:** "İş bitince bildirim" ile "anlık çıktı" arasındaki fark ne? Hata olsa kullanıcı nasıl anlar?
+
+## Matthew Berman — Konuşarak ve Göstererek Oyun Yapmak
+
+* YZ/dil modeli YouTuber'ı **Matthew Berman**: programlama bilgisi olmadan, **konuşarak** kendine bir oyun yapıyor.
+* Bir noktada: "**Shift'e basınca karakter yuvarlansın**" diyor; hareketi **kendini kaydederek** gösteriyor, sesle tarif ediyor → ajan kodu yazıyor, oyunda karakter aynı hareketi yapıyor. Berman şaşkın.
+* Video: [youtu.be/I_DQY3v5Hfo (t=945)](https://youtu.be/I_DQY3v5Hfo?si=Vo6ZbpdmZoNFr2Ci&t=945)
+* İzlerken: insan ne söylüyor, ne gösteriyor? Ajan ne kadar bekliyor? Kim "direksiyonu" tutuyor?
+
+> [NOTE] 📝 **Tartışma:** Berman kod yazmadı — peki oyunu kim "programladı"? Hata olduğunda kodu okuyamayan biri nasıl düzeltir?
+
+## Programlamadan Tarif Etmeye
+
+* Eskiden: niyet → **kod** (kesin sözdizimi) → makine.
+* Şimdi: niyet → **söz + gösterme** (ses, video, örnek) → ajan → kod → makine.
+* Yeni beceri: **iyi tarif etmek** ve sonucu **denetlemek**. Ne istediğini bilmeyen, ajana da anlatamaz.
+* Biyolojide karşılığı: "Bu jel görüntüsünde bantları say, şu şeritteki gibi olanları işaretle" — örnek göstererek analiz tarif etmek.
+
+> [NOTE] 📝 **Tartışma:** Kendi laboratuvar işinizden, "göstererek tarif edilebilecek" bir görev bulun. Ajanın yanlış öğrenme riski nerede?
+
+## OpenAI Skydive (Aralık 2026)
+
+* ChatGPT masaüstü (macOS): **sesle veya yazıyla** bilgisayarı kullanma — fare + klavye gerçek zamanlı. Kısacası: **çok gelişmiş bir "computer use"**.
+* Ekranı **canlı video akışı** olarak izler; ses doğrudan modelin içine girer; model: GPT-6.1 Terra.
+* Hız: varsayılan katmanda **17×**, en hızlı katmanda **26×**; OSWorld 2.1'de ~2 dakika (önceki ~11 dakika).
+* Demo videosu ve duyuru: [link](https://openai.com/index/meet-skydive/)
+
+> 📝 **Tartışma:** Ekranı "video akışı" olarak izlemek, ekran görüntüsü almaktan (screenshot) neden farklı? Bilgisayarınızı sürekli izleyen bir ajanın gizlilik bedeli ne?
+
+## Bant Genişliğinin Sonu: Beyin-Bilgisayar Arayüzü
+
+<!-- [GÖRSEL: Neuralink katılımcısının düşünceyle imleç kullandığı bir video karesi] -->
+
+* Klavye → fare → dokunma → ses → **düşünce**: kas yok, doğrudan nöron sinyali.
+* **Neuralink "Telepathy":** kol-el hareketini yöneten motor korteksten sinyal okur, imleç ve klavye komutuna çevirir. 2026 başında 21 katılımcı (omurilik yaralanması, ALS).
+* ALS hastaları "hayali parmak hareketiyle" sanal klavyede ~40 kelime/dk; **VOICE** denemesi konuşma bölgesinden **sesi** geri getirmeyi hedefliyor.
+* Tek şirket değil: akademik BCI'lar da (ör. UC Davis, *Nature Medicine* 2026) felçli hastaya evinde konuşma desteği veriyor.
+* Biyoloji bağı: bu bir **sınıflandırma problemi** — nöron ateşleme desenleri → "hangi harf / hangi hareket?"
+
+> [NOTE] 📝 **Tartışma:** Asıl hikâye neden "herkes düşünceyle mail atacak" değil de **erişilebilirlik**? Beyin verisi kimin verisi — mahremiyet ve onay nasıl sağlanır?
+
+## Laboratuvarda Akıllı Gözlük: Eller Pipette, Protokol Gözde
+
+<!-- [GÖRSEL: laboratuvarda akıllı gözlük / artırılmış gerçeklik örneği] -->
+
+* Senaryo: eldivenler takılı, pipet elde; gözlük sıradaki protokol adımını **görüş alanına** yansıtır ve **sesle** dinler: "4. adıma geç", "bu tüpü kaydet".
+* Kamera gördüğünü yorumlar: "Bu tüp etiketi yanlış görünüyor", "12. kuyuyu atladın".
+* HCI karşılığı: eller ve gözler serbest (ses + görüntü + bağlam), defter ve ekrana dokunma yok → **hijyen + dikkat**.
+* Bedeli: sürekli kayıt yapan kamera (mahremiyet, laboratuvar verisi), yanlış uyarı yorgunluğu, cihazın yanılmasına aşırı güven.
+
+> [NOTE] 📝 **Tartışma:** Gözlük "12. kuyuyu atladın" derse ve yanılıyorsa ne olur? Hangi uyarılar mutlaka onay istemeli? (10. konudaki eşik ve maliyet bağı)
+

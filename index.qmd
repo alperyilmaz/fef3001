@@ -69,3 +69,13 @@
 *3 Aralık 2026 16:30*
 
 **İçerik**: *Eğitim, Test, Başarı ve Sınırlılıklar* [Sunum linki](ders-yzm9.qmd)
+
+## Hafta 11
+
+Vize2
+
+## Ders10
+
+*17 Aralık 2026 16:30*
+
+**İçerik**: *Karar ve İnsan-Bilgisayar Arayüzleri* [Sunum linki](ders-yzm10-11.qmd)
